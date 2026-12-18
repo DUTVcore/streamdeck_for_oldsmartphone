@@ -1,0 +1,266 @@
+{
+  "grid": {
+    "cols": 5,
+    "rows": 3
+  },
+  "pages": [
+    {
+      "id": "main",
+      "title": "Main",
+      "buttons": [
+        {
+          "id": "mic_main",
+          "label": "Mic Mute",
+          "icon": "🎙️",
+          "color": "#22c55e",
+          "type": "mic_toggle",
+          "payload": {}
+        },
+        {
+          "id": "snip_tool",
+          "label": "Screenshot",
+          "icon": "✂️",
+          "color": "#38bdf8",
+          "type": "hotkey",
+          "payload": { "keys": "win+shift+s" }
+        },
+        {
+          "id": "show_desk",
+          "label": "Desktop",
+          "icon": "🖥️",
+          "color": "#818cf8",
+          "type": "hotkey",
+          "payload": { "keys": "win+d" }
+        },
+        {
+          "id": "task_mgr",
+          "label": "Task Mgr",
+          "icon": "📊",
+          "color": "#f59e0b",
+          "type": "hotkey",
+          "payload": { "keys": "ctrl+shift+esc" }
+        },
+        {
+          "id": "tel_cpu_main",
+          "label": "CPU",
+          "icon": "⚡",
+          "color": "#3b82f6",
+          "type": "telemetry",
+          "payload": { "metric": "cpu" }
+        },
+        {
+          "id": "open_explorer",
+          "label": "Explorer",
+          "icon": "📁",
+          "color": "#eab308",
+          "type": "hotkey",
+          "payload": { "keys": "win+e" }
+        },
+        {
+          "id": "open_term",
+          "label": "Terminal",
+          "icon": "⌨️",
+          "color": "#a855f7",
+          "type": "app",
+          "payload": { "target": "wt.exe" }
+        },
+        {
+          "id": "open_browser",
+          "label": "GitHub",
+          "icon": "🌐",
+          "color": "#64748b",
+          "type": "app",
+          "payload": { "target": "https://github.com" }
+        },
+        {
+          "id": "open_calc",
+          "label": "Calculator",
+          "icon": "🧮",
+          "color": "#14b8a6",
+          "type": "app",
+          "payload": { "target": "calc.exe" }
+        },
+        {
+          "id": "tel_ram_main",
+          "label": "RAM",
+          "icon": "🧠",
+          "color": "#10b981",
+          "type": "telemetry",
+          "payload": { "metric": "ram" }
+        },
+        {
+          "id": "copy_btn",
+          "label": "Copy",
+          "icon": "📋",
+          "color": "#475569",
+          "type": "hotkey",
+          "payload": { "keys": "ctrl+c" }
+        },
+        {
+          "id": "paste_btn",
+          "label": "Paste",
+          "icon": "📥",
+          "color": "#475569",
+          "type": "hotkey",
+          "payload": { "keys": "ctrl+v" }
+        },
+        {
+          "id": "undo_btn",
+          "label": "Undo",
+          "icon": "↩️",
+          "color": "#475569",
+          "type": "hotkey",
+          "payload": { "keys": "ctrl+z" }
+        },
+        {
+          "id": "focus_mode",
+          "label": "Focus Macro",
+          "icon": "🚀",
+          "color": "#ec4899",
+          "type": "multi",
+          "payload": {
+            "steps": [
+              { "type": "media", "payload": { "action": "vol_mute" }, "delay_ms": 120 },
+              { "type": "hotkey", "payload": { "keys": "win+d" }, "delay_ms": 200 },
+              { "type": "app", "payload": { "target": "notepad.exe" }, "delay_ms": 0 }
+            ]
+          }
+        },
+        {
+          "id": "tel_gpu_main",
+          "label": "GPU",
+          "icon": "🎮",
+          "color": "#f97316",
+          "type": "telemetry",
+          "payload": { "metric": "gpu" }
+        }
+      ]
+    },
+    {
+      "id": "media_sys",
+      "title": "Media & System",
+      "buttons": [
+        {
+          "id": "media_prev",
+          "label": "Previous",
+          "icon": "⏮️",
+          "color": "#6366f1",
+          "type": "media",
+          "payload": { "action": "prev" }
+        },
+        {
+          "id": "media_play",
+          "label": "Play / Pause",
+          "icon": "⏯️",
+          "color": "#8b5cf6",
+          "type": "media",
+          "payload": { "action": "play_pause" }
+        },
+        {
+          "id": "media_next",
+          "label": "Next",
+          "icon": "⏭️",
+          "color": "#6366f1",
+          "type": "media",
+          "payload": { "action": "next" }
+        },
+        {
+          "id": "mic_media",
+          "label": "Mic Mute",
+          "icon": "🎙️",
+          "color": "#22c55e",
+          "type": "mic_toggle",
+          "payload": {}
+        },
+        {
+          "id": "tel_cpu_sys",
+          "label": "CPU Load",
+          "icon": "⚡",
+          "color": "#3b82f6",
+          "type": "telemetry",
+          "payload": { "metric": "cpu" }
+        },
+        {
+          "id": "vol_down",
+          "label": "Vol -",
+          "icon": "🔉",
+          "color": "#0ea5e9",
+          "type": "volume",
+          "payload": { "action": "vol_down", "steps": 2 }
+        },
+        {
+          "id": "vol_mute",
+          "label": "Mute Audio",
+          "icon": "🔇",
+          "color": "#ef4444",
+          "type": "volume",
+          "payload": { "action": "vol_mute" }
+        },
+        {
+          "id": "vol_up",
+          "label": "Vol +",
+          "icon": "🔊",
+          "color": "#0ea5e9",
+          "type": "volume",
+          "payload": { "action": "vol_up", "steps": 2 }
+        },
+        {
+          "id": "snd_settings",
+          "label": "Sound Cfg",
+          "icon": "🎛️",
+          "color": "#14b8a6",
+          "type": "app",
+          "payload": { "target": "ms-settings:sound" }
+        },
+        {
+          "id": "tel_ram_sys",
+          "label": "RAM Used",
+          "icon": "🧠",
+          "color": "#10b981",
+          "type": "telemetry",
+          "payload": { "metric": "ram" }
+        },
+        {
+          "id": "virtual_desk",
+          "label": "Task View",
+          "icon": "🗂️",
+          "color": "#64748b",
+          "type": "hotkey",
+          "payload": { "keys": "win+tab" }
+        },
+        {
+          "id": "emoji_panel",
+          "label": "Emoji",
+          "icon": "😎",
+          "color": "#f59e0b",
+          "type": "hotkey",
+          "payload": { "keys": "win+." }
+        },
+        {
+          "id": "lock_pc",
+          "label": "Lock PC",
+          "icon": "🔒",
+          "color": "#dc2626",
+          "type": "hotkey",
+          "payload": { "keys": "win+l" }
+        },
+        {
+          "id": "tel_gpu_load",
+          "label": "GPU Load",
+          "icon": "🎮",
+          "color": "#f97316",
+          "type": "telemetry",
+          "payload": { "metric": "gpu_load" }
+        },
+        {
+          "id": "tel_gpu_temp",
+          "label": "GPU Temp",
+          "icon": "🌡️",
+          "color": "#ef4444",
+          "type": "telemetry",
+          "payload": { "metric": "gpu_temp" }
+        }
+      ]
+    }
+  ]
+}

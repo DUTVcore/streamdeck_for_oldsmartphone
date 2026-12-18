@@ -1,0 +1,19 @@
+{
+  "name": "Web Stream Deck",
+  "short_name": "StreamDeck",
+  "description": "Low-latency local Wi-Fi Stream Deck controller for Windows 11",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#090b0e",
+  "theme_color": "#090b0e",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
