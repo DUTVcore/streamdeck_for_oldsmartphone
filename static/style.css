@@ -180,7 +180,7 @@ body {
   gap: 10px;
   padding: 10px 12px;
   width: 100%;
-  height: calc(100dvh - var(--topbar-h));
+  min-height: 0;
 }
 
 /* base deck tile */
@@ -293,6 +293,12 @@ body {
 .tile.mic-muted .tile-badge {
   background: rgba(239, 68, 68, 0.28);
   color: #fecaca;
+}
+
+/* audio output swap badge */
+.tile[data-type="audio_swap"] .tile-badge {
+  border: 1px solid var(--accent);
+  color: var(--text);
 }
 
 /* read-only telemetry tile */

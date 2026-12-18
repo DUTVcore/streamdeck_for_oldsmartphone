@@ -32,41 +32,50 @@ pip install -r requirements.txt
 python server.py
 ```
 
-When the server starts, it prints your PC's LAN URL (e.g. `http://192.168.1.181:8765`) and an **ASCII QR code** directly in the terminal. Scan the QR code with your Android phone to connect.
+When the server starts, it prints your PC's LAN URL (e.g. `http://192.168.1.181:8766`) and an **ASCII QR code** directly in the terminal. Scan the QR code with your Android phone to connect.
 
 ---
 
-## 2. Allow Port 8765 in Windows Firewall
+## 2. Allow Port 8766 in Windows Firewall
 
 Run the following command once in **PowerShell (Run as Administrator)** so your phone can reach your PC over local Wi-Fi:
 
 ```powershell
-New-NetFirewallRule -DisplayName "Web Stream Deck (TCP 8765)" -Direction Inbound -LocalPort 8765 -Protocol TCP -Action Allow -Profile Private
+New-NetFirewallRule -DisplayName "Web Stream Deck (TCP 8766)" -Direction Inbound -LocalPort 8766 -Protocol TCP -Action Allow -Profile Private
 ```
 
 *(Note: Make sure your Wi-Fi network profile in Windows 11 Settings → Network & internet → Wi-Fi properties is set to **Private network**).*
 
 To remove the rule later if needed:
 ```powershell
-Remove-NetFirewallRule -DisplayName "Web Stream Deck (TCP 8765)"
+Remove-NetFirewallRule -DisplayName "Web Stream Deck (TCP 8766)"
 ```
 
 ---
 
 ## 3. Android Phone Setup (Fullscreen PWA & Wake Lock)
 
-1. Scan the terminal QR code or open `http://<YOUR_PC_LAN_IP>:8765` in **Chrome for Android**.
-2. Rotate your phone to **Landscape** and tap **FULL** in the top bar (or open Chrome's `⋮` menu → **Add to Home screen** for standalone full-screen launch).
+1. Scan the terminal QR code or open `http://<YOUR_PC_LAN_IP>:8766` in **Chrome for Android**.
+2. Rotate your phone to **Landscape** and tap **FULL** in the top bar.
+   - Chrome's `⋮` → **Add to Home screen** works, but over plain `http://` it only creates a normal shortcut (opens with the URL bar). For a real standalone full-screen app icon, enable the flag in step 3 first, then add it to the Home screen.
 3. **Optional — Enable Screen Wake Lock & Full PWA Install over LAN HTTP:**
    Chrome restricts `navigator.wakeLock` on plain `http://` LAN origins by default. To enable native Screen Wake Lock over local Wi-Fi without HTTPS certificates:
    1. Open `chrome://flags/#unsafely-treat-insecure-origin-as-secure` in Chrome on Android.
-   2. Add your PC URL (e.g., `http://192.168.1.181:8765`), set the dropdown to **Enabled**, and tap **Relaunch**.
+   2. Add your PC URL (e.g., `http://192.168.1.181:8766`), set the dropdown to **Enabled**, and tap **Relaunch**.
 
 ---
 
-## 4. Customizing `config.json`
+## 4. Customizing Buttons (PC Web Editor or `config.json`)
 
-Edit `config.json` and refresh the phone browser (no server restart required).
+### Option A — Visual PC Web Editor (Recommended)
+While the server is running, open **`http://127.0.0.1:8766/editor`** in any browser on your Windows PC *(localhost-only for security)*.
+- Drag & drop tiles to swap or move into empty slots.
+- Add, rename, reorder, or delete pages and adjust grid size (`Cols × Rows`).
+- Record keyboard shortcuts directly, pick real Windows audio outputs for `audio_swap`, build `multi`-step macros, and test buttons right from your PC.
+- Press **Save & Sync (`Ctrl+S`)** to write `config.json` and update all connected phones instantly (no refresh needed).
+
+### Option B — Manual `config.json` Editing
+Edit `config.json` directly and refresh the phone browser (no server restart required).
 
 | `type` | `payload` Example | Description |
 | :--- | :--- | :--- |
@@ -75,5 +84,7 @@ Edit `config.json` and refresh the phone browser (no server restart required).
 | `media` | `{ "action": "play_pause" }` | Media keys: `play_pause`, `next`, `prev`, `stop`, `vol_up`, `vol_down`, `vol_mute`. |
 | `volume` | `{ "action": "vol_up", "steps": 2 }` | Volume control with optional `steps` multiplier. |
 | `mic_toggle` | `{}` | Toggles default Windows microphone mute and updates button live state. |
+| `app_mute` | `{ "process": "Discord.exe" }` | Toggles mute for a specific app in Windows Volume Mixer with live state sync. |
+| `audio_swap` | `{ "devices": [ { "match": "EDIFIER M60", "label": "EDIFIER M60", "icon": "🔊" }, { "match": "ATK N9 Ultra", "label": "ATK N9 Ultra", "icon": "🎧" } ] }` | Cycles default Windows audio output between configured devices with live state sync. |
 | `telemetry` | `{ "metric": "cpu" }` | Read-only live stats tile (`cpu`, `ram`, `gpu`, `gpu_load`, `gpu_temp`). |
 | `multi` | `{ "steps": [ { "type": "...", "payload": {...}, "delay_ms": 150 } ] }` | Runs a sequence of actions with optional delays in milliseconds. |

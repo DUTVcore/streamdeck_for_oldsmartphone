@@ -82,11 +82,17 @@ class TelemetryPoller:
 
     # async bg loop pushing stats
     async def run(
-        self, on_data: Callable[[Dict[str, Any]], Coroutine[Any, Any, None]]
+        self,
+        on_data: Callable[[Dict[str, Any]], Coroutine[Any, Any, None]],
+        is_active: Optional[Callable[[], bool]] = None,
     ) -> None:
         self._running = True
         while self._running:
             try:
+                # idle when no clients
+                if is_active is not None and not is_active():
+                    await asyncio.sleep(self.interval)
+                    continue
                 stats = await asyncio.to_thread(self.collect_sync)
                 await on_data(stats)
             except asyncio.CancelledError:

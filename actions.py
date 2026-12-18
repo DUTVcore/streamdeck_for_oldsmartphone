@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import time
+import warnings
 from typing import Any, Callable, Coroutine, Dict, List, Optional
 
 from pynput.keyboard import Controller as KbController
@@ -250,6 +251,7 @@ def get_mic_muted_sync() -> Optional[bool]:
     import comtypes
 
     comtypes.CoInitialize()
+    eps: List[Any] = []
     try:
         eps = _get_mic_endpoints()
         if not eps:
@@ -258,6 +260,8 @@ def get_mic_muted_sync() -> Optional[bool]:
     except Exception:
         return None
     finally:
+        # free com refs before uninit
+        eps.clear()
         try:
             comtypes.CoUninitialize()
         except Exception:
@@ -271,15 +275,16 @@ def _exec_mic_toggle_sync() -> Dict[str, Any]:
     import comtypes
 
     comtypes.CoInitialize()
+    eps: List[Any] = []
     try:
         eps = _get_mic_endpoints()
         if not eps:
             return {"ok": False, "msg": "No active microphone found"}
         cur_muted = bool(eps[0].GetMute())
         new_muted = not cur_muted
-        for ep in eps:
+        for i in range(len(eps)):
             try:
-                ep.SetMute(1 if new_muted else 0, None)
+                eps[i].SetMute(1 if new_muted else 0, None)
             except Exception:
                 pass
         return {
@@ -290,6 +295,253 @@ def _exec_mic_toggle_sync() -> Dict[str, Any]:
     except Exception as exc:
         return {"ok": False, "msg": f"Mic error: {exc}"}
     finally:
+        # free com refs before uninit
+        eps.clear()
+        try:
+            comtypes.CoUninitialize()
+        except Exception:
+            pass
+
+
+# list active win audio render devices
+def list_audio_outputs_sync() -> List[Dict[str, str]]:
+    if sys.platform != "win32":
+        return []
+    import comtypes
+    from pycaw.pycaw import AudioUtilities, EDataFlow
+
+    comtypes.CoInitialize()
+    all_devs: List[Any] = []
+    cur_sp = None
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            all_devs = AudioUtilities.GetAllDevices(
+                data_flow=EDataFlow.eRender.value, device_state=1
+            )
+            cur_sp = AudioUtilities.GetSpeakers()
+
+        cur_id = getattr(cur_sp, "id", None) if cur_sp else None
+        out: List[Dict[str, str]] = []
+        for dev in all_devs:
+            fname = str(getattr(dev, "FriendlyName", "") or "").strip()
+            if not fname:
+                continue
+            out.append(
+                {
+                    "id": str(getattr(dev, "id", "")),
+                    "name": fname,
+                    "is_default": getattr(dev, "id", None) == cur_id,
+                }
+            )
+        return out
+    except Exception:
+        return []
+    finally:
+        all_devs.clear()
+        cur_sp = None
+        try:
+            comtypes.CoUninitialize()
+        except Exception:
+            pass
+
+
+# read current default win audio output name
+def get_audio_out_sync() -> Optional[str]:
+    if sys.platform != "win32":
+        return None
+    import comtypes
+    from pycaw.pycaw import AudioUtilities
+
+    comtypes.CoInitialize()
+    sp = None
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            sp = AudioUtilities.GetSpeakers()
+        if not sp:
+            return None
+        return str(sp.FriendlyName or "")
+    except Exception:
+        return None
+    finally:
+        sp = None
+        try:
+            comtypes.CoUninitialize()
+        except Exception:
+            pass
+
+
+# swap default win audio output among configured devices
+def _exec_audio_swap_sync(payload: Dict[str, Any]) -> Dict[str, Any]:
+    if sys.platform != "win32":
+        return {"ok": False, "msg": "Audio swap requires Windows"}
+    import comtypes
+    from pycaw.pycaw import AudioUtilities, EDataFlow, ERole
+
+    raw_devs = payload.get("devices", [])
+    if not isinstance(raw_devs, list) or len(raw_devs) < 2:
+        return {"ok": False, "msg": "Need at least 2 audio devices"}
+
+    patterns: List[str] = []
+    for item in raw_devs:
+        if isinstance(item, dict):
+            m = str(item.get("match", "")).strip()
+        else:
+            m = str(item).strip()
+        if m:
+            patterns.append(m)
+
+    if len(patterns) < 2:
+        return {"ok": False, "msg": "Invalid device match list"}
+
+    comtypes.CoInitialize()
+    all_devs: List[Any] = []
+    cur_sp = None
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            all_devs = AudioUtilities.GetAllDevices(
+                data_flow=EDataFlow.eRender.value, device_state=1
+            )
+            cur_sp = AudioUtilities.GetSpeakers()
+
+        cur_id = getattr(cur_sp, "id", None) if cur_sp else None
+
+        # resolve configured match patterns to active render endpoints
+        matched = []
+        for pat in patterns:
+            low = pat.lower()
+            for dev in all_devs:
+                fname = str(getattr(dev, "FriendlyName", "") or "")
+                if low in fname.lower():
+                    matched.append((dev.id, fname))
+                    break
+
+        if not matched:
+            return {"ok": False, "msg": "No configured audio devices active"}
+
+        # pick next device after current default
+        cur_idx = -1
+        for i, (did, _) in enumerate(matched):
+            if did == cur_id:
+                cur_idx = i
+                break
+
+        next_idx = (cur_idx + 1) % len(matched)
+        target_id, target_name = matched[next_idx]
+
+        AudioUtilities.SetDefaultDevice(
+            target_id,
+            roles=[ERole.eConsole, ERole.eMultimedia, ERole.eCommunications],
+        )
+        return {
+            "ok": True,
+            "audio_out": target_name,
+            "msg": f"Audio: {target_name}",
+        }
+    except Exception as exc:
+        return {"ok": False, "msg": f"Audio swap error: {exc}"}
+    finally:
+        # free com refs before uninit
+        all_devs.clear()
+        cur_sp = None
+        try:
+            comtypes.CoUninitialize()
+        except Exception:
+            pass
+
+
+# read mute states for configured app processes
+def get_app_mutes_sync(processes: List[str]) -> Dict[str, Optional[bool]]:
+    if sys.platform != "win32" or not processes:
+        return {}
+    import comtypes
+    from pycaw.pycaw import AudioUtilities
+
+    result: Dict[str, Optional[bool]] = {p: None for p in processes}
+    comtypes.CoInitialize()
+    sessions: List[Any] = []
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            sessions = AudioUtilities.GetAllSessions()
+
+        for proc_key in processes:
+            low = proc_key.lower()
+            matched_mutes: List[bool] = []
+            for s in sessions:
+                try:
+                    p = s.Process
+                    if not p:
+                        continue
+                    if low in str(p.name() or "").lower():
+                        matched_mutes.append(bool(s.SimpleAudioVolume.GetMute()))
+                except Exception:
+                    continue
+            if matched_mutes:
+                result[proc_key] = all(matched_mutes)
+        return result
+    except Exception:
+        return result
+    finally:
+        # free com refs before uninit
+        sessions.clear()
+        try:
+            comtypes.CoUninitialize()
+        except Exception:
+            pass
+
+
+# toggle mute for specific win app in volume mixer
+def _exec_app_mute_sync(payload: Dict[str, Any]) -> Dict[str, Any]:
+    if sys.platform != "win32":
+        return {"ok": False, "msg": "App mute requires Windows"}
+    import comtypes
+    from pycaw.pycaw import AudioUtilities
+
+    proc = str(payload.get("process", "")).strip()
+    if not proc:
+        return {"ok": False, "msg": "Missing process name"}
+
+    comtypes.CoInitialize()
+    sessions: List[Any] = []
+    matched: List[Any] = []
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            sessions = AudioUtilities.GetAllSessions()
+
+        low = proc.lower()
+        for s in sessions:
+            try:
+                p = s.Process
+                if p and low in str(p.name() or "").lower():
+                    matched.append(s)
+            except Exception:
+                continue
+
+        if not matched:
+            return {"ok": False, "msg": f"{proc} not active in audio mixer"}
+
+        cur_muted = all(bool(s.SimpleAudioVolume.GetMute()) for s in matched)
+        new_muted = not cur_muted
+        for s in matched:
+            try:
+                s.SimpleAudioVolume.SetMute(1 if new_muted else 0, None)
+            except Exception:
+                pass
+        return {
+            "ok": True,
+            "app_mute": {"process": proc, "muted": new_muted},
+            "msg": f"{proc} muted" if new_muted else f"{proc} unmuted",
+        }
+    except Exception as exc:
+        return {"ok": False, "msg": f"App mute error: {exc}"}
+    finally:
+        # free com refs before uninit
+        matched.clear()
+        sessions.clear()
         try:
             comtypes.CoUninitialize()
         except Exception:
@@ -301,6 +553,10 @@ async def execute_action(
     btn_type: str,
     payload: Dict[str, Any],
     on_mic_change: Optional[Callable[[bool], Coroutine[Any, Any, None]]] = None,
+    on_audio_change: Optional[Callable[[str], Coroutine[Any, Any, None]]] = None,
+    on_app_mute_change: Optional[
+        Callable[[str, bool], Coroutine[Any, Any, None]]
+    ] = None,
 ) -> Dict[str, Any]:
     btype = (btn_type or "").strip().lower()
     data = payload if isinstance(payload, dict) else {}
@@ -321,6 +577,19 @@ async def execute_action(
                 await on_mic_change(bool(res["mic_muted"]))
             return res
 
+        if btype == "audio_swap":
+            res = await asyncio.to_thread(_exec_audio_swap_sync, data)
+            if res.get("ok") and "audio_out" in res and on_audio_change:
+                await on_audio_change(str(res["audio_out"]))
+            return res
+
+        if btype == "app_mute":
+            res = await asyncio.to_thread(_exec_app_mute_sync, data)
+            am = res.get("app_mute")
+            if res.get("ok") and isinstance(am, dict) and on_app_mute_change:
+                await on_app_mute_change(str(am["process"]), bool(am["muted"]))
+            return res
+
         if btype == "multi":
             steps = data.get("steps", [])
             if not isinstance(steps, list) or not steps:
@@ -332,7 +601,13 @@ async def execute_action(
                 if not st_type or st_type == "multi":
                     continue
                 st_payload = step.get("payload", {})
-                await execute_action(st_type, st_payload, on_mic_change)
+                await execute_action(
+                    st_type,
+                    st_payload,
+                    on_mic_change,
+                    on_audio_change,
+                    on_app_mute_change,
+                )
                 delay_ms = float(step.get("delay_ms", 0) or 0)
                 if delay_ms > 0:
                     await asyncio.sleep(min(delay_ms, 5000.0) / 1000.0)

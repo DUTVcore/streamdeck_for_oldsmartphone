@@ -10,10 +10,13 @@
   let reconnectTimer = null;
   let pingTimer = null;
   let micMuted = null;
+  let currentAudioOut = null;
+  let appMuteStates = {};
   let latestTelemetry = null;
   let wakeLock = null;
   let wakeEnabled = false;
   let toastTimer = null;
+  let hadConnected = false;
 
   // dom refs
   const connPill = document.getElementById("conn-pill");
@@ -59,12 +62,17 @@
       const res = await fetch("/api/config", { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       config = await res.json();
+      if (config.error) showToast(`config.json error: ${config.error}`, 6000);
       const cols = Number(config?.grid?.cols) || 5;
       const rows = Number(config?.grid?.rows) || 3;
       document.documentElement.style.setProperty("--cols", String(cols));
       document.documentElement.style.setProperty("--rows", String(rows));
 
       if (!activePageId && config.pages?.length) {
+        activePageId = config.pages[0].id;
+      }
+      // reset if page removed from cfg
+      if (config.pages?.length && !config.pages.some((p) => p.id === activePageId)) {
         activePageId = config.pages[0].id;
       }
       renderTabs();
@@ -134,6 +142,8 @@
     }
 
     if (micMuted !== null) applyMicStateToDom(micMuted);
+    if (currentAudioOut !== null) applyAudioOutToDom(currentAudioOut);
+    applyAppMutesToDom(appMuteStates);
     if (latestTelemetry) applyTelemetryToDom(latestTelemetry);
   }
 
@@ -188,9 +198,10 @@
     tile.className = "tile";
     tile.dataset.id = btnCfg.id;
     tile.dataset.type = btnCfg.type || "";
+    tile._cfg = btnCfg;
     if (btnCfg.color) tile.style.setProperty("--accent", btnCfg.color);
 
-    if (btnCfg.type === "mic_toggle") {
+    if (btnCfg.type === "mic_toggle" || btnCfg.type === "audio_swap" || btnCfg.type === "app_mute") {
       const badge = document.createElement("span");
       badge.className = "tile-badge";
       badge.textContent = "...";
@@ -260,6 +271,58 @@
       if (badge) badge.textContent = muted ? "MUTED" : "LIVE";
       const lbl = tile.querySelector(".tile-label");
       if (lbl) lbl.textContent = muted ? "Mic Muted" : "Mic Live";
+    });
+  }
+
+  // update audio_swap tiles with active device
+  function applyAudioOutToDom(name) {
+    currentAudioOut = name;
+    const low = String(name || "").toLowerCase();
+    const tiles = deckGrid.querySelectorAll('.tile[data-type="audio_swap"]');
+    tiles.forEach((tile) => {
+      const cfg = tile._cfg || {};
+      const devs = Array.isArray(cfg?.payload?.devices) ? cfg.payload.devices : [];
+      const matched = devs.find((d) => {
+        const m = typeof d === "string" ? d : d?.match;
+        return m && low.includes(String(m).toLowerCase());
+      });
+
+      const iconEl = tile.querySelector(".tile-icon");
+      const lblEl = tile.querySelector(".tile-label");
+      const badgeEl = tile.querySelector(".tile-badge");
+
+      if (matched && typeof matched === "object") {
+        if (iconEl && matched.icon) setIconContent(iconEl, matched.icon);
+        if (lblEl) lblEl.textContent = matched.label || matched.match;
+        if (badgeEl) badgeEl.textContent = matched.badge || "ACTIVE";
+        if (matched.color) tile.style.setProperty("--accent", matched.color);
+      } else {
+        if (iconEl && cfg.icon) setIconContent(iconEl, cfg.icon);
+        if (lblEl) lblEl.textContent = name || cfg.label || "Audio Out";
+        if (badgeEl) badgeEl.textContent = "OTHER";
+        if (cfg.color) tile.style.setProperty("--accent", cfg.color);
+      }
+    });
+  }
+
+  // update app_mute tiles (red=muted, live/idle)
+  function applyAppMutesToDom(states) {
+    if (!states || typeof states !== "object") return;
+    Object.assign(appMuteStates, states);
+    const tiles = deckGrid.querySelectorAll('.tile[data-type="app_mute"]');
+    tiles.forEach((tile) => {
+      const proc = String(tile._cfg?.payload?.process || "").trim();
+      if (!proc) return;
+      const key = Object.keys(appMuteStates).find(
+        (k) => k.toLowerCase() === proc.toLowerCase()
+      );
+      const val = key !== undefined ? appMuteStates[key] : undefined;
+      const badge = tile.querySelector(".tile-badge");
+      tile.classList.toggle("mic-muted", val === true);
+      tile.classList.toggle("mic-live", val === false);
+      if (badge) {
+        badge.textContent = val === true ? "MUTED" : val === false ? "LIVE" : "IDLE";
+      }
     });
   }
 
@@ -359,9 +422,13 @@
     }
 
     ws.onopen = () => {
+      const wasRetry = hadConnected;
+      hadConnected = true;
       backoffMs = 500;
       setConnState(true, "LIVE");
       startPing();
+      // reload cfg after server restart
+      if (wasRetry) fetchConfig();
     };
 
     ws.onmessage = (ev) => {
@@ -420,6 +487,8 @@
 
     if (msg.type === "init") {
       if (typeof msg.mic_muted === "boolean") applyMicStateToDom(msg.mic_muted);
+      if (typeof msg.audio_out === "string") applyAudioOutToDom(msg.audio_out);
+      if (msg.app_mutes) applyAppMutesToDom(msg.app_mutes);
       if (msg.telemetry) applyTelemetryToDom(msg.telemetry);
       return;
     }
@@ -434,11 +503,38 @@
       return;
     }
 
+    if (msg.type === "audio_out" && typeof msg.name === "string") {
+      applyAudioOutToDom(msg.name);
+      return;
+    }
+
+    if (msg.type === "app_mutes" && msg.states) {
+      applyAppMutesToDom(msg.states);
+      return;
+    }
+
+    if (msg.type === "app_mute" && msg.process) {
+      applyAppMutesToDom({ [msg.process]: Boolean(msg.muted) });
+      return;
+    }
+
+    if (msg.type === "config_updated") {
+      fetchConfig();
+      showToast("Layout updated", 1800);
+      return;
+    }
+
     if (msg.type === "ack") {
       const tile = deckGrid.querySelector(`.tile[data-id="${CSS.escape(String(msg.id))}"]`);
       flashTileAck(tile, Boolean(msg.ok));
       if (typeof msg.mic_muted === "boolean") {
         applyMicStateToDom(msg.mic_muted);
+      }
+      if (typeof msg.audio_out === "string") {
+        applyAudioOutToDom(msg.audio_out);
+      }
+      if (msg.app_mute && msg.app_mute.process) {
+        applyAppMutesToDom({ [msg.app_mute.process]: Boolean(msg.app_mute.muted) });
       }
       if (!msg.ok && msg.msg) {
         showToast(msg.msg);
@@ -513,8 +609,8 @@
     showToast("Keep-Screen-Awake OFF", 1600);
   }
 
-  btnWake.addEventListener("pointerdown", (e) => {
-    if (e.button && e.button !== 0) return;
+  // use click: touch pointerdown gives no user activation
+  btnWake.addEventListener("click", () => {
     vibrateTap(12);
     if (wakeEnabled) {
       releaseWakeLock();
@@ -523,8 +619,7 @@
     }
   });
 
-  btnFs.addEventListener("pointerdown", (e) => {
-    if (e.button && e.button !== 0) return;
+  btnFs.addEventListener("click", () => {
     toggleFullscreen();
   });
 

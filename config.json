@@ -22,7 +22,9 @@
           "icon": "✂️",
           "color": "#38bdf8",
           "type": "hotkey",
-          "payload": { "keys": "win+shift+s" }
+          "payload": {
+            "keys": "win+shift+s"
+          }
         },
         {
           "id": "show_desk",
@@ -30,7 +32,9 @@
           "icon": "🖥️",
           "color": "#818cf8",
           "type": "hotkey",
-          "payload": { "keys": "win+d" }
+          "payload": {
+            "keys": "win+d"
+          }
         },
         {
           "id": "task_mgr",
@@ -38,7 +42,9 @@
           "icon": "📊",
           "color": "#f59e0b",
           "type": "hotkey",
-          "payload": { "keys": "ctrl+shift+esc" }
+          "payload": {
+            "keys": "ctrl+shift+esc"
+          }
         },
         {
           "id": "tel_cpu_main",
@@ -46,7 +52,9 @@
           "icon": "⚡",
           "color": "#3b82f6",
           "type": "telemetry",
-          "payload": { "metric": "cpu" }
+          "payload": {
+            "metric": "cpu"
+          }
         },
         {
           "id": "open_explorer",
@@ -54,7 +62,9 @@
           "icon": "📁",
           "color": "#eab308",
           "type": "hotkey",
-          "payload": { "keys": "win+e" }
+          "payload": {
+            "keys": "win+e"
+          }
         },
         {
           "id": "open_term",
@@ -62,7 +72,9 @@
           "icon": "⌨️",
           "color": "#a855f7",
           "type": "app",
-          "payload": { "target": "wt.exe" }
+          "payload": {
+            "target": "wt.exe"
+          }
         },
         {
           "id": "open_browser",
@@ -70,7 +82,9 @@
           "icon": "🌐",
           "color": "#64748b",
           "type": "app",
-          "payload": { "target": "https://github.com" }
+          "payload": {
+            "target": "https://github.com"
+          }
         },
         {
           "id": "open_calc",
@@ -78,7 +92,9 @@
           "icon": "🧮",
           "color": "#14b8a6",
           "type": "app",
-          "payload": { "target": "calc.exe" }
+          "payload": {
+            "target": "calc.exe"
+          }
         },
         {
           "id": "tel_ram_main",
@@ -86,7 +102,9 @@
           "icon": "🧠",
           "color": "#10b981",
           "type": "telemetry",
-          "payload": { "metric": "ram" }
+          "payload": {
+            "metric": "ram"
+          }
         },
         {
           "id": "copy_btn",
@@ -94,7 +112,9 @@
           "icon": "📋",
           "color": "#475569",
           "type": "hotkey",
-          "payload": { "keys": "ctrl+c" }
+          "payload": {
+            "keys": "ctrl+c"
+          }
         },
         {
           "id": "paste_btn",
@@ -102,7 +122,9 @@
           "icon": "📥",
           "color": "#475569",
           "type": "hotkey",
-          "payload": { "keys": "ctrl+v" }
+          "payload": {
+            "keys": "ctrl+v"
+          }
         },
         {
           "id": "undo_btn",
@@ -110,7 +132,9 @@
           "icon": "↩️",
           "color": "#475569",
           "type": "hotkey",
-          "payload": { "keys": "ctrl+z" }
+          "payload": {
+            "keys": "ctrl+z"
+          }
         },
         {
           "id": "focus_mode",
@@ -120,9 +144,27 @@
           "type": "multi",
           "payload": {
             "steps": [
-              { "type": "media", "payload": { "action": "vol_mute" }, "delay_ms": 120 },
-              { "type": "hotkey", "payload": { "keys": "win+d" }, "delay_ms": 200 },
-              { "type": "app", "payload": { "target": "notepad.exe" }, "delay_ms": 0 }
+              {
+                "type": "media",
+                "payload": {
+                  "action": "vol_mute"
+                },
+                "delay_ms": 120
+              },
+              {
+                "type": "hotkey",
+                "payload": {
+                  "keys": "win+d"
+                },
+                "delay_ms": 200
+              },
+              {
+                "type": "app",
+                "payload": {
+                  "target": "notepad.exe"
+                },
+                "delay_ms": 0
+              }
             ]
           }
         },
@@ -132,7 +174,9 @@
           "icon": "🎮",
           "color": "#f97316",
           "type": "telemetry",
-          "payload": { "metric": "gpu" }
+          "payload": {
+            "metric": "gpu"
+          }
         }
       ]
     },
@@ -146,7 +190,9 @@
           "icon": "⏮️",
           "color": "#6366f1",
           "type": "media",
-          "payload": { "action": "prev" }
+          "payload": {
+            "action": "prev"
+          }
         },
         {
           "id": "media_play",
@@ -154,7 +200,9 @@
           "icon": "⏯️",
           "color": "#8b5cf6",
           "type": "media",
-          "payload": { "action": "play_pause" }
+          "payload": {
+            "action": "play_pause"
+          }
         },
         {
           "id": "media_next",
@@ -162,15 +210,61 @@
           "icon": "⏭️",
           "color": "#6366f1",
           "type": "media",
-          "payload": { "action": "next" }
+          "payload": {
+            "action": "next"
+          }
         },
         {
-          "id": "mic_media",
-          "label": "Mic Mute",
-          "icon": "🎙️",
+          "id": "start_game",
+          "label": "Start game",
+          "icon": "🎮",
           "color": "#22c55e",
-          "type": "mic_toggle",
-          "payload": {}
+          "type": "multi",
+          "payload": {
+            "steps": [
+              {
+                "type": "app",
+                "payload": {
+                  "target": "C:\\Program Files (x86)\\GearUP\\launcher.exe"
+                },
+                "delay_ms": 500
+              },
+              {
+                "type": "app",
+                "payload": {
+                  "target": "C:\\Users\\BKApex\\AppData\\Local\\Discord\\Discord.exe",
+                  "args": [
+                    "--processStart",
+                    "Discord.exe"
+                  ]
+                },
+                "delay_ms": 500
+              },
+              {
+                "type": "app",
+                "payload": {
+                  "target": "I:\\overwolf\\OverwolfLauncher.exe",
+                  "args": [
+                    "-launchapp",
+                    "ipmlnnogholfmdmenfijjifldcpjoecappfccceh",
+                    "-from-desktop"
+                  ]
+                },
+                "delay_ms": 600
+              },
+              {
+                "type": "app",
+                "payload": {
+                  "target": "C:\\Riot Games\\Riot Client\\RiotClientServices.exe",
+                  "args": [
+                    "--launch-product=valorant",
+                    "--launch-patchline=live"
+                  ]
+                },
+                "delay_ms": 0
+              }
+            ]
+          }
         },
         {
           "id": "tel_cpu_sys",
@@ -178,7 +272,9 @@
           "icon": "⚡",
           "color": "#3b82f6",
           "type": "telemetry",
-          "payload": { "metric": "cpu" }
+          "payload": {
+            "metric": "cpu"
+          }
         },
         {
           "id": "vol_down",
@@ -186,15 +282,10 @@
           "icon": "🔉",
           "color": "#0ea5e9",
           "type": "volume",
-          "payload": { "action": "vol_down", "steps": 2 }
-        },
-        {
-          "id": "vol_mute",
-          "label": "Mute Audio",
-          "icon": "🔇",
-          "color": "#ef4444",
-          "type": "volume",
-          "payload": { "action": "vol_mute" }
+          "payload": {
+            "action": "vol_down",
+            "steps": 2
+          }
         },
         {
           "id": "vol_up",
@@ -202,15 +293,45 @@
           "icon": "🔊",
           "color": "#0ea5e9",
           "type": "volume",
-          "payload": { "action": "vol_up", "steps": 2 }
+          "payload": {
+            "action": "vol_up",
+            "steps": 2
+          }
         },
         {
-          "id": "snd_settings",
-          "label": "Sound Cfg",
-          "icon": "🎛️",
+          "id": "vol_mute",
+          "label": "Mute Audio",
+          "icon": "🔇",
+          "color": "#ef4444",
+          "type": "volume",
+          "payload": {
+            "action": "vol_mute"
+          }
+        },
+        {
+          "id": "audio_swap",
+          "label": "SWAP Audio Out",
+          "icon": "🎧",
           "color": "#14b8a6",
-          "type": "app",
-          "payload": { "target": "ms-settings:sound" }
+          "type": "audio_swap",
+          "payload": {
+            "devices": [
+              {
+                "match": "EDIFIER M60",
+                "label": "EDIFIER M60",
+                "badge": "SPEAKER",
+                "icon": "🔊",
+                "color": "#f59e0b"
+              },
+              {
+                "match": "ATK N9 Ultra",
+                "label": "ATK N9 Ultra",
+                "badge": "HEADSET",
+                "icon": "🎧",
+                "color": "#14b8a6"
+              }
+            ]
+          }
         },
         {
           "id": "tel_ram_sys",
@@ -218,23 +339,9 @@
           "icon": "🧠",
           "color": "#10b981",
           "type": "telemetry",
-          "payload": { "metric": "ram" }
-        },
-        {
-          "id": "virtual_desk",
-          "label": "Task View",
-          "icon": "🗂️",
-          "color": "#64748b",
-          "type": "hotkey",
-          "payload": { "keys": "win+tab" }
-        },
-        {
-          "id": "emoji_panel",
-          "label": "Emoji",
-          "icon": "😎",
-          "color": "#f59e0b",
-          "type": "hotkey",
-          "payload": { "keys": "win+." }
+          "payload": {
+            "metric": "ram"
+          }
         },
         {
           "id": "lock_pc",
@@ -242,23 +349,47 @@
           "icon": "🔒",
           "color": "#dc2626",
           "type": "hotkey",
-          "payload": { "keys": "win+l" }
+          "payload": {
+            "keys": "win+l"
+          }
         },
         {
-          "id": "tel_gpu_load",
-          "label": "GPU Load",
-          "icon": "🎮",
-          "color": "#f97316",
-          "type": "telemetry",
-          "payload": { "metric": "gpu_load" }
+          "id": "virtual_desk",
+          "label": "Task View",
+          "icon": "🗂️",
+          "color": "#64748b",
+          "type": "hotkey",
+          "payload": {
+            "keys": "win+tab"
+          }
+        },
+        {
+          "id": "emoji_panel",
+          "label": "Emoji",
+          "icon": "😎",
+          "color": "#f59e0b",
+          "type": "hotkey",
+          "payload": {
+            "keys": "win+."
+          }
+        },
+        {
+          "id": "mute_discord",
+          "label": "Mute Discord",
+          "icon": "🔇",
+          "color": "#5865f2",
+          "type": "app_mute",
+          "payload": {
+            "process": "Discord.exe"
+          }
         },
         {
           "id": "tel_gpu_temp",
-          "label": "GPU Temp",
-          "icon": "🌡️",
+          "label": "Mic all",
+          "icon": "🎙️",
           "color": "#ef4444",
-          "type": "telemetry",
-          "payload": { "metric": "gpu_temp" }
+          "type": "mic_toggle",
+          "payload": {}
         }
       ]
     }

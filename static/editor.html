@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Stream Deck — PC Editor</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/editor.css" />
+</head>
+<body>
+  <!-- top editor toolbar -->
+  <header class="hdr">
+    <div class="hdr-left">
+      <img src="/icon.svg" alt="" class="hdr-logo" />
+      <div>
+        <h1 class="hdr-title">Stream Deck Editor</h1>
+        <div id="save-state" class="save-state is-saved">✓ Saved</div>
+      </div>
+    </div>
+
+    <!-- grid size ctrls -->
+    <div class="hdr-mid">
+      <label class="grid-ctl">
+        <span>Cols</span>
+        <input id="inp-cols" type="number" min="2" max="8" value="5" />
+      </label>
+      <span class="grid-x">×</span>
+      <label class="grid-ctl">
+        <span>Rows</span>
+        <input id="inp-rows" type="number" min="2" max="6" value="3" />
+      </label>
+    </div>
+
+    <!-- io & save btns -->
+    <div class="hdr-right">
+      <input id="file-import" type="file" accept=".json,application/json" hidden />
+      <button id="btn-import" class="btn btn-ghost" type="button" title="Import config.json">Import</button>
+      <button id="btn-export" class="btn btn-ghost" type="button" title="Export config.json">Export</button>
+      <button id="btn-save" class="btn btn-primary" type="button" title="Save & sync phone (Ctrl+S)">Save &amp; Sync</button>
+    </div>
+  </header>
+
+  <!-- main 2-col layout -->
+  <div class="workspace">
+    <!-- left deck stage -->
+    <section class="stage">
+      <!-- page tabs bar -->
+      <div class="pages-bar">
+        <div id="page-tabs" class="page-tabs"></div>
+        <div class="page-actions">
+          <button id="btn-page-left" class="btn btn-sm btn-ghost" type="button" title="Move page left">◀</button>
+          <button id="btn-page-right" class="btn btn-sm btn-ghost" type="button" title="Move page right">▶</button>
+          <button id="btn-page-rename" class="btn btn-sm btn-ghost" type="button" title="Rename page">✎</button>
+          <button id="btn-page-del" class="btn btn-sm btn-danger" type="button" title="Delete page">🗑</button>
+          <button id="btn-page-add" class="btn btn-sm btn-accent" type="button">+ Page</button>
+        </div>
+      </div>
+
+      <!-- 20:9 phone bezel preview -->
+      <div class="phone-wrap">
+        <div class="phone-frame">
+          <div class="phone-topbar">
+            <span class="phone-dot"></span>
+            <span id="preview-page-name" class="phone-page-name">Main</span>
+            <span class="phone-hint">Drag tiles to swap or move</span>
+          </div>
+          <div id="deck-grid" class="deck-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- right inspector panel -->
+    <aside class="inspector">
+      <div id="insp-empty" class="insp-empty">
+        <div class="insp-empty-icon">🎛️</div>
+        <h2>Select a Tile</h2>
+        <p>Click any button on the grid to customize its icon, color, hotkey, or action — or click <strong>+</strong> on an empty slot to add one.</p>
+      </div>
+
+      <div id="insp-form" class="insp-form" hidden>
+        <div class="insp-head">
+          <h2 id="insp-title">Edit Button</h2>
+          <div class="insp-head-acts">
+            <button id="btn-test" class="btn btn-sm btn-accent" type="button" title="Run action on PC now">▶ Test</button>
+            <button id="btn-dup" class="btn btn-sm btn-ghost" type="button" title="Duplicate to empty slot">⧉</button>
+            <button id="btn-del" class="btn btn-sm btn-danger" type="button" title="Delete button">🗑</button>
+          </div>
+        </div>
+
+        <div class="insp-body">
+          <!-- basic fields -->
+          <div class="field-row">
+            <label class="field flex-1">
+              <span>Label</span>
+              <input id="f-label" type="text" placeholder="Button label" />
+            </label>
+            <label class="field w-color">
+              <span>Color</span>
+              <input id="f-color" type="color" value="#38bdf8" />
+            </label>
+          </div>
+
+          <div id="color-swatches" class="swatches"></div>
+
+          <label class="field">
+            <span>Icon (Emoji or inline &lt;svg&gt;)</span>
+            <input id="f-icon" type="text" placeholder="🔥 or <svg>...</svg>" />
+          </label>
+          <div id="emoji-picker" class="emoji-grid"></div>
+
+          <label class="field">
+            <span>Action Type</span>
+            <select id="f-type">
+              <option value="hotkey">Hotkey (Keyboard Shortcut)</option>
+              <option value="app">App / URL / Script</option>
+              <option value="media">Media Control</option>
+              <option value="volume">Volume Control</option>
+              <option value="mic_toggle">Microphone Mute Toggle</option>
+              <option value="app_mute">App Volume Mute (Discord, Spotify...)</option>
+              <option value="audio_swap">Audio Output Swap (Headset ↔ Speaker)</option>
+              <option value="telemetry">Telemetry Tile (Read-only)</option>
+              <option value="multi">Multi-Step Macro</option>
+            </select>
+          </label>
+
+          <!-- dynamic payload editor -->
+          <div id="payload-box" class="payload-box"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- toast feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/editor.js"></script>
+</body>
+</html>
