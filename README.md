@@ -6,10 +6,11 @@ Lightweight, low-latency local Wi-Fi Stream Deck controller for Windows 11 PCs, 
 
 ## Features
 - **Real-Time WebSocket Engine:** Instant button execution with haptic feedback (`15ms`), visual ACK confirmation, live connection status pill, and exponential-backoff auto-reconnect.
-- **Config-Driven 5×3 Grid (`config.json`):** Multi-page landscape deck supporting emojis or inline SVG icons, custom accent colors, and 7 button types (`hotkey`, `app`, `media`, `volume`, `mic_toggle`, `telemetry`, `multi`).
+- **Config-Driven 5×3 Grid (`config.json`):** Multi-page landscape deck supporting emojis or inline SVG icons, custom accent colors, and 9 button types (`hotkey`, `app`, `media`, `volume`, `mic_toggle`, `app_mute`, `audio_swap`, `telemetry`, `multi`).
 - **Live Windows Mic Sync (`pycaw`):** Toggles the default Windows 11 microphone and pushes real-time mute status back to the phone (`Red = Muted`, `Green = Live`).
 - **Live System Telemetry:** Pushes CPU %, RAM %, and NVIDIA GPU Load % / Temp °C every `1.5s` (degrades gracefully to `N/A` if `nvidia-smi` is absent; no Admin privileges needed).
 - **Night-Mode Fullscreen PWA:** Deep-charcoal low-glare UI, zero `300ms` tap delay, Fullscreen toggle, Keep-Screen-Awake toggle, and automatic terminal ASCII QR code on startup.
+- **Tested Hardware & Battery Life:** Verified on a **Samsung Galaxy A05s (Snapdragon 680, 20:9 2400×1080)** — running continuously throughout an entire afternoon used only **~10% battery**, easily lasting a **full day** on a single charge.
 
 ---
 
